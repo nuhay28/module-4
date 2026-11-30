@@ -5,14 +5,15 @@ import {
   Param,
   ParseIntPipe,
   Post,
-  UseGuards,
+  
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiKeyGuard } from '../common/api-key.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { TimingInterceptor } from '../common/timing.interceptor';
 import { CreateEventDto } from './dto/create-event.dto';
 import { EventsService } from './events.service';
 
+@ApiBearerAuth()
 @UseInterceptors(TimingInterceptor)
 @Controller('events')
 export class EventsController {
@@ -29,7 +30,6 @@ export class EventsController {
   }
 
   @Post()
-  @UseGuards(ApiKeyGuard)
   create(@Body() body: CreateEventDto) {
     return this.eventsService.create(body);
   }

@@ -19,10 +19,7 @@ async function bootstrap(): Promise<void> {
     .setDescription('API for managing campus events')
     .addTag('Events')
     .addTag('Authentication')
-    .addApiKey(
-      { type: 'apiKey', name: 'x-api-key', in: 'header' },
-      'x-api-key',
-    )
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

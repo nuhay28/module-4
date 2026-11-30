@@ -16,3 +16,10 @@ Copy .env.example to .env and set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET to tw
 
 ### Run
 npm install, then npm run start:dev. Swagger: http://localhost:3000/docs
+
+## Authorization
+- Admin: manages all events and sessions.
+- Organizer: creates events and manages only their own events and sessions.
+- Student: views published events and their sessions.
+- The event owner is taken from the token, never from the request body.
+- Local demo accounts: admin@example.com, organizer@example.com, organizer2@example.com. Set SEED_PASSWORD in .env.

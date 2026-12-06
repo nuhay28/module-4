@@ -1,7 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { CreateSessionDto, UpdateSessionDto } from './dto/session.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { EventPolicy } from './event.policy';
 
 export interface AuthUser {
   id: number;
@@ -28,6 +29,8 @@ export interface EventSession {
 
 @Injectable()
 export class EventsService {
+  constructor(private readonly policy: EventPolicy) {}
+
   private events: CampusEvent[] = [
     {
       id: 1,
@@ -103,21 +106,15 @@ export class EventsService {
     return event;
   }
 
-  private canManage(event: CampusEvent, user: AuthUser): boolean {
-    return (
-      user.roles.includes('admin') ||
-      (user.roles.includes('organizer') && event.ownerId === user.id)
-    );
-  }
-
   private canView(event: CampusEvent, user: AuthUser): boolean {
-    return event.isPublished || this.canManage(event, user);
+    return this.policy.canView(user, event);
   }
 
   private getManaged(id: number, user: AuthUser): CampusEvent {
     const event = this.getEvent(id);
-    if (!this.canManage(event, user)) {
-      throw new ForbiddenException('You cannot manage this event');
+    if (!this.policy.canManage(user, event)) {
+      // Same message as a missing event, so the API doesn't reveal it exists
+      throw new NotFoundException(`Event with id ${id} not found`);
     }
     return event;
   }

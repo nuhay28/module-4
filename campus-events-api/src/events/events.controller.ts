@@ -8,6 +8,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { CreateSessionDto, UpdateSessionDto } from './dto/session.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventsService } from './events.service';
+import { EventPolicy } from './event.policy';
 
 @ApiBearerAuth()
 @UseInterceptors(TimingInterceptor)

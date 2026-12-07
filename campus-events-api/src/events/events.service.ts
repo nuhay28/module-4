@@ -3,6 +3,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { CreateSessionDto, UpdateSessionDto } from './dto/session.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventPolicy } from './event.policy';
+import { EventsGateway } from './events.gateway';
 
 export interface AuthUser {
   id: number;
@@ -29,7 +30,10 @@ export interface EventSession {
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly policy: EventPolicy) {}
+  constructor(
+    private readonly policy: EventPolicy,
+    private readonly gateway: EventsGateway,
+  ) {}
 
   private events: CampusEvent[] = [
     {
@@ -66,7 +70,9 @@ export class EventsService {
   }
 
   update(id: number, dto: UpdateEventDto, user: AuthUser): CampusEvent {
-    return Object.assign(this.getManaged(id, user), dto);
+    const event = Object.assign(this.getManaged(id, user), dto);
+    this.gateway.notify('event.updated', event);
+    return event;
   }
 
   remove(id: number, user: AuthUser) {
@@ -89,8 +95,10 @@ export class EventsService {
   }
 
   updateSession(eventId: number, id: number, dto: UpdateSessionDto, user: AuthUser): EventSession {
-    this.getManaged(eventId, user);
-    return Object.assign(this.getSession(eventId, id), dto);
+    const event = this.getManaged(eventId, user);
+    const session = Object.assign(this.getSession(eventId, id), dto);
+    this.gateway.notify('session.updated', event, { sessionId: session.id });
+    return session;
   }
 
   removeSession(eventId: number, id: number, user: AuthUser) {

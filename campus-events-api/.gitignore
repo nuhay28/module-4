@@ -4,3 +4,4 @@ dist/
 .env
 *.bak
 *.tsbuildinfo
+uploads/

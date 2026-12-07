@@ -19,6 +19,7 @@ export interface CampusEvent {
   eventDate: string;
   category: string;
   isPublished: boolean;
+  posterFile?: string;
 }
 
 export interface EventSession {
@@ -106,6 +107,19 @@ export class EventsService {
     const session = this.getSession(eventId, id);
     this.sessions = this.sessions.filter((s) => s !== session);
     return { message: 'Session deleted' };
+  }
+
+  setPoster(id: number, filename: string, user: AuthUser) {
+    const event = this.getManaged(id, user); // 404 if not the owner
+    const oldFile = event.posterFile;
+    event.posterFile = filename;
+    return { eventId: event.id, posterFile: filename, oldFile };
+  }
+
+  getPosterFile(id: number, user: AuthUser): string {
+    const event = this.findOne(id, user); // 404 if hidden from this user
+    if (!event.posterFile) throw new NotFoundException('Poster not found');
+    return event.posterFile;
   }
 
   private getEvent(id: number): CampusEvent {
